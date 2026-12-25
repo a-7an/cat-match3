@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3e9">
+  <title>猫咪消消乐 · 闯关版</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNmZmYzZTkiLz4KICA8cGF0aCBkPSJNMTYuNSAyNiAxMiA5LjUgMjkgMTYuNVoiIGZpbGw9IiNmMGEzNWUiLz4KICA8cGF0aCBkPSJNNDcuNSAyNiA1MiA5LjUgMzUgMTYuNVoiIGZpbGw9IiNmMGEzNWUiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjM1IiByPSIxOSIgZmlsbD0iI2ZmYjU3MCIvPgogIDxlbGxpcHNlIGN4PSIyNSIgY3k9IjMzIiByeD0iMi40IiByeT0iMyIgZmlsbD0iIzVhNDc0YiIvPgogIDxlbGxpcHNlIGN4PSIzOSIgY3k9IjMzIiByeD0iMi40IiByeT0iMyIgZmlsbD0iIzVhNDc0YiIvPgogIDxwYXRoIGQ9Ik0zMiAzNy42IDI5LjIgNDAuMmg1LjZaIiBmaWxsPSIjZTc4YTliIi8+CiAgPHBhdGggZD0iTTMyIDQwLjh2Mi4yTTMyIDQzYy0xLjQgMS42LTMuNiAxLjgtNSAwTTMyIDQzYzEuNCAxLjYgMy42IDEuOCA1IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZiNGY0YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K">
+  <style>
+:root {
+  --ink: #5b4548;
+  --ink-soft: #a08a8e;
+  --cream: #fffaf5;
+  --line: #f3ded6;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 6%, rgba(255, 214, 190, .75), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(255, 205, 225, .7), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(206, 225, 255, .65), transparent 55%),
+    linear-gradient(170deg, #fff8f1, #fff1f5 55%, #f2f6ff);
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  width: 100%;
+  max-width: 600px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 顶部信息 ---------- */
+.hud {
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 22px;
+  padding: 10px 14px 12px;
+  box-shadow: 0 10px 26px rgba(214, 166, 166, .22);
+  backdrop-filter: blur(8px);
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.level-badge { display: flex; flex-direction: column; gap: 1px; }
+
+.level-num-label { font-size: 11px; color: var(--ink-soft); letter-spacing: .5px; }
+
+.level-num-label b { font-size: 19px; color: #e8815d; font-weight: 800; margin: 0 1px; }
+
+.level-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+.moves-box { display: flex; flex-direction: column; align-items: flex-end; }
+
+.moves-label { font-size: 11px; color: var(--ink-soft); }
+
+.moves-box b { font-size: 22px; line-height: 1.1; color: #e2648d; font-variant-numeric: tabular-nums; }
+
+.moves-box.low b { color: #ef5350; animation: lowPulse .8s ease-in-out infinite alternate; }
+
+@keyframes lowPulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+.hud-bottom { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+
+.score-block { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+
+.score-label { font-size: 11px; color: var(--ink-soft); }
+
+.score-block b { font-size: 19px; color: #d97757; font-variant-numeric: tabular-nums; }
+
+.score-target { font-size: 11px; color: var(--ink-soft); }
+
+.goals { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; justify-content: flex-end; }
+
+.goal {
+  min-width: 86px;
+  padding: 4px 8px 6px;
+  border-radius: 10px;
+  background: #fdf2ec;
+  border: 1px solid #f6e3da;
+}
+
+.goal-head { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #7c6266; }
+
+.goal .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: none; }
+
+.goal .dot.score-dot { width: auto; height: auto; border-radius: 0; font-size: 10px; color: #e8a23e; }
+
+.goal-name { font-weight: 600; }
+
+.goal-num { margin-left: auto; color: #5b4548; font-variant-numeric: tabular-nums; }
+
+.goal-bar { height: 4px; border-radius: 4px; background: #f3e0d8; margin-top: 4px; overflow: hidden; }
+
+.goal-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffb27a, #ff8fb4);
+  transition: width .3s;
+}
+
+.goal.done { background: #eefbf2; border-color: #c9eed7; }
+
+.goal.done .goal-num { color: #38a169; }
+
+.goal.done .goal-bar i { background: linear-gradient(90deg, #7fd8a0, #4cc38a); }
+
+/* ---------- 棋盘 ---------- */
+.board-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-frame {
+  width: 100%;
+  flex: none;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 28px;
+  background: linear-gradient(170deg, #fffdfb, #fff4ec);
+  border: 1px solid #fff;
+  box-shadow: 0 18px 36px rgba(208, 150, 150, .26), inset 0 0 0 1px rgba(255, 255, 255, .8);
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, .5) 0% 25%, rgba(255, 255, 255, 0) 0% 50%) 0 0 / calc(100% / 4) calc(100% / 4),
+    linear-gradient(160deg, #f7e5d7, #f9ece2);
+  box-shadow: inset 0 4px 14px rgba(196, 152, 140, .25);
+  touch-action: none;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .24s cubic-bezier(.22, .9, .3, 1);
+  will-change: transform;
+  z-index: 1;
+}
+
+.tile.no-anim { transition: none !important; }
+
+.gem {
+  position: absolute;
+  inset: 7%;
+  border-radius: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  box-shadow: 0 3px 7px rgba(190, 150, 140, .22), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(214, 168, 150, .14);
+  transition: transform .16s ease, box-shadow .2s ease, opacity .18s ease;
+}
+
+.gem svg { width: 80%; height: 80%; display: block; }
+
+.t0 .gem { background: linear-gradient(155deg, #fff6ea, #ffe3c6); }
+.t1 .gem { background: linear-gradient(155deg, #fff3f8, #ffdcea); }
+.t2 .gem { background: linear-gradient(155deg, #f0f8ff, #d9ecff); }
+.t3 .gem { background: linear-gradient(155deg, #fff2f4, #ffdfe6); }
+.t4 .gem { background: linear-gradient(155deg, #f5f1ff, #e4dcff); }
+.t5 .gem { background: linear-gradient(155deg, #fffaeb, #ffefc2); }
+
+.tile.selected .gem {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px #ffc46b, 0 0 16px rgba(255, 178, 90, .55);
+}
+
+.tile.hint .gem { animation: hintPulse .75s ease-in-out infinite alternate; }
+
+@keyframes hintPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 18px rgba(255, 182, 140, .8); }
+}
+
+.tile.pop .gem { transform: scale(.15) rotate(18deg); opacity: 0; }
+
+.tile.flip .gem { animation: flipTile .42s ease; }
+
+@keyframes flipTile {
+  0% { transform: rotateY(0); }
+  50% { transform: rotateY(88deg) scale(.9); }
+  100% { transform: rotateY(0); }
+}
+
+.float-text {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  font-size: 19px;
+  font-weight: 800;
+  color: #e8815d;
+  text-shadow: 0 2px 0 #fff, 0 6px 14px rgba(232, 129, 93, .35);
+  pointer-events: none;
+  z-index: 6;
+  animation: floatUp .9s ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(.8); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1.05); }
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translate(-50%, 10px);
+  background: rgba(255, 250, 247, .96);
+  border: 1px solid #f5ded4;
+  color: #6b5257;
+  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(200, 160, 150, .25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 12;
+  white-space: nowrap;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 底部按钮 ---------- */
+.toolbar { display: flex; gap: 10px; }
+
+.tool {
+  flex: 1;
+  padding: 13px 0;
+  border-radius: 16px;
+  border: 1px solid #f0d8cf;
+  background: rgba(255, 255, 255, .85);
+  color: #7a5f63;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(214, 170, 160, .18);
+  transition: transform .15s, background .2s;
+}
+
+.tool:active { transform: scale(.96); background: #fff3ec; }
+
+/* ---------- 弹层 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(84, 62, 66, .32);
+  backdrop-filter: blur(6px);
+}
+
+.overlay.hidden { display: none; }
+
+.panel {
+  width: min(100%, 400px);
+  max-height: 90dvh;
+  overflow: auto;
+  background: linear-gradient(175deg, #fffdfb, #fff4ec);
+  border: 1px solid #fff;
+  border-radius: 28px;
+  padding: 26px 22px 22px;
+  text-align: center;
+  box-shadow: 0 30px 60px rgba(150, 110, 110, .35);
+  animation: panelIn .32s cubic-bezier(.2, .9, .3, 1.15);
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(18px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.ov-cat { display: flex; justify-content: center; margin-bottom: 4px; }
+
+.ov-cat svg { width: 88px; height: 88px; filter: drop-shadow(0 8px 14px rgba(230, 160, 140, .35)); }
+
+.ov-title { font-size: 25px; margin: 4px 0 8px; letter-spacing: 1px; color: #5b4548; }
+
+.stars { font-size: 30px; letter-spacing: 7px; color: #f0ddd4; margin: 2px 0 8px; }
+
+.stars .on { color: #ffbe3d; text-shadow: 0 0 16px rgba(255, 190, 61, .55); }
+
+.ov-sub { font-size: 13px; color: #9b8387; line-height: 1.8; margin: 0 0 12px; }
+
+.ov-score { font-size: 13px; color: #8d7377; margin-bottom: 4px; }
+
+.ov-score strong { font-size: 22px; color: #e8815d; margin-left: 2px; }
+
+.rules {
+  text-align: left;
+  max-width: 280px;
+  margin: 0 auto 14px;
+  padding-left: 18px;
+  color: #8d7377;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.ov-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .15s, filter .2s;
+  letter-spacing: .5px;
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn.primary {
+  background: linear-gradient(135deg, #ffa476, #ff7fa8);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(255, 140, 150, .35);
+}
+
+.btn.ghost { background: #fff; border-color: #f2dcd4; color: #8a6c70; }
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 10px;
+  max-height: min(52dvh, 470px);
+  overflow: auto;
+  padding: 2px;
+}
+
+.lv-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 13px;
+  border: 1px solid #f2ded6;
+  background: #fffdfb;
+  text-align: left;
+  font-family: inherit;
+  color: #5b4548;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(214, 170, 160, .12);
+  transition: transform .15s;
+}
+
+.lv-row:not(.locked):active { transform: scale(.98); }
+
+.lv-row.locked { opacity: .55; cursor: not-allowed; background: #faf4f1; box-shadow: none; }
+
+.lv-row .lv-num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ffe7cd, #ffd9e6);
+  font-size: 14px;
+  font-weight: 800;
+  color: #c2704e;
+}
+
+.lv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.lv-name { font-size: 13px; font-weight: 700; }
+
+.lv-goal { font-size: 10px; color: #a08a8e; line-height: 1.4; }
+
+.lv-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+.lv-stars { font-size: 10px; letter-spacing: 1px; color: #e2d0cb; white-space: nowrap; }
+
+.lv-stars .on { color: #ffbe3d; }
+
+.lv-best { font-size: 9px; color: #b49a9e; white-space: nowrap; }
+
+.ov-note {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #a08a8e;
+  text-align: left;
+  background: #fdf5f0;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin: 0 0 2px;
+}
+
+/* 横屏 / 矮窗口：左侧信息栏，右侧棋盘，避免裁切与纵向滚动 */
+@media (max-height: 560px) and (min-width: 560px) {
+  .app {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "hud board"
+      "toolbar board"
+      "spacer board";
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .hud { grid-area: hud; padding: 9px 12px 10px; }
+
+  .hud-bottom {
+    margin-top: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .goals { margin-left: 0; justify-content: flex-start; }
+
+  .toolbar { grid-area: toolbar; gap: 8px; }
+
+  .tool { padding: 10px 0; font-size: 13px; }
+
+  .board-wrap { grid-area: board; height: 100%; }
+
+  .goal { min-width: 0; }
+}
+
+/* 矮竖屏（如 320×480）：收紧间距，保证底部按钮完整可见 */
+@media (max-height: 560px) and (max-width: 559px) {
+  .app { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+  .hud { padding: 8px 10px 9px; }
+  .tool { padding: 10px 0; }
+  .toast { bottom: 6px; }
+}
+
+@media (max-width: 380px) {
+  .goal { min-width: 78px; padding: 4px 6px 5px; }
+  .hud { padding: 8px 10px 10px; }
+  .ov-title { font-size: 22px; }
+  .lv-name { font-size: 12px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-top">
+        <div class="level-badge">
+          <span class="level-num-label">第 <b id="level-num">1</b> 关</span>
+          <span class="level-name" id="level-name">猫爪练习</span>
+        </div>
+        <div class="moves-box" id="moves-box">
+          <span class="moves-label">剩余步数</span>
+          <b id="moves">--</b>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div class="score-block">
+          <span class="score-label">得分</span>
+          <b id="score">0</b>
+          <span class="score-target" id="score-target"></span>
+        </div>
+        <div class="goals" id="goals"></div>
+      </div>
+    </header>
+
+    <main class="board-wrap">
+      <div class="board-frame">
+        <div class="board" id="board" aria-label="猫咪消消乐棋盘"></div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <footer class="toolbar">
+      <button class="tool" id="btn-hint" type="button">提示</button>
+      <button class="tool" id="btn-restart" type="button">重玩</button>
+      <button class="tool" id="btn-levels" type="button">选关</button>
+    </footer>
+  </div>
+
+  <div class="overlay hidden" id="overlay">
+    <div class="panel" id="overlay-panel"></div>
+  </div>
+
+  <script>
+/* 消消乐核心逻辑（纯数据层，浏览器与 Node 均可运行，便于测试） */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.Match3Logic = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+
+  const ROWS = 8;
+  const COLS = 8;
+  const TYPE_COUNT = 6;
+
+  // 6 种猫咪主题方块：名称与主题色
+  const TYPES = [
+    { name: '橘猫', short: '橘猫', color: '#f59a4a' },
+    { name: '粉猫', short: '粉猫', color: '#ec6fa1' },
+    { name: '小鱼干', short: '小鱼干', color: '#5a9fe0' },
+    { name: '猫爪', short: '猫爪', color: '#e9748f' },
+    { name: '毛线球', short: '毛线球', color: '#8a7ae0' },
+    { name: '蝴蝶结', short: '蝴蝶结', color: '#e8b53e' },
+  ];
+
+  function key(r, c) {
+    return r + ',' + c;
+  }
+
+  function randType() {
+    return Math.floor(Math.random() * TYPE_COUNT);
+  }
+
+  /**
+   * 找出棋盘上所有横向、纵向 >=3 的同色连线
+   * @param {Array<Array<number|null>>} grid
+   * @returns {{cells: Set<string>, runs: Array}}
+   */
+  function findMatches(grid) {
+    const cells = new Set();
+    const runs = [];
+
+    // 横向
+    for (let r = 0; r < ROWS; r++) {
+      let c = 0;
+      while (c < COLS) {
+        const t = grid[r][c];
+        if (t === null || t === undefined) {
+          c++;
+          continue;
+        }
+        let end = c;
+        while (end + 1 < COLS && grid[r][end + 1] === t) end++;
+        const len = end - c + 1;
+        if (len >= 3) {
+          const list = [];
+          for (let k = c; k <= end; k++) {
+            cells.add(key(r, k));
+            list.push([r, k]);
+          }
+          runs.push({ type: t, length: len, dir: 'h', cells: list });
+        }
+        c = end + 1;
+      }
+    }
+
+    // 纵向
+    for (let c = 0; c < COLS; c++) {
+      let r = 0;
+      while (r < ROWS) {
+        const t = grid[r][c];
+        if (t === null || t === undefined) {
+          r++;
+          continue;
+        }
+        let end = r;
+        while (end + 1 < ROWS && grid[end + 1][c] === t) end++;
+        const len = end - r + 1;
+        if (len >= 3) {
+          const list = [];
+          for (let k = r; k <= end; k++) {
+            cells.add(key(k, c));
+            list.push([k, c]);
+          }
+          runs.push({ type: t, length: len, dir: 'v', cells: list });
+        }
+        r = end + 1;
+      }
+    }
+
+    return { cells, runs };
+  }
+
+  function swapTypes(grid, r1, c1, r2, c2) {
+    const tmp = grid[r1][c1];
+    grid[r1][c1] = grid[r2][c2];
+    grid[r2][c2] = tmp;
+  }
+
+  /**
+   * 找到一步可产生消除的交换，返回 [[r1,c1],[r2,c2]]，没有则返回 null
+   */
+  function findHint(grid) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (c + 1 < COLS) {
+          swapTypes(grid, r, c, r, c + 1);
+          const ok = findMatches(grid).cells.size > 0;
+          swapTypes(grid, r, c, r, c + 1);
+          if (ok) return [[r, c], [r, c + 1]];
+        }
+        if (r + 1 < ROWS) {
+          swapTypes(grid, r, c, r + 1, c);
+          const ok = findMatches(grid).cells.size > 0;
+          swapTypes(grid, r, c, r + 1, c);
+          if (ok) return [[r, c], [r + 1, c]];
+        }
+      }
+    }
+    return null;
+  }
+
+  function hasValidMove(grid) {
+    return !!findHint(grid);
+  }
+
+  /**
+   * 生成一个无初始三连、且至少存在一步可消除的新棋盘
+   */
+  function createBoard() {
+    let grid = [];
+    for (let attempt = 0; attempt < 100; attempt++) {
+      grid = [];
+      for (let r = 0; r < ROWS; r++) {
+        const row = new Array(COLS).fill(0);
+        grid.push(row);
+        for (let c = 0; c < COLS; c++) {
+          let t = randType();
+          let guard = 0;
+          while (
+            guard++ < 50 &&
+            ((c >= 2 && row[c - 1] === t && row[c - 2] === t) ||
+              (r >= 2 && grid[r - 1][c] === t && grid[r - 2][c] === t))
+          ) {
+            t = randType();
+          }
+          row[c] = t;
+        }
+      }
+      if (findMatches(grid).cells.size === 0 && hasValidMove(grid)) return grid;
+    }
+    return grid;
+  }
+
+  return {
+    ROWS,
+    COLS,
+    TYPE_COUNT,
+    TYPES,
+    key,
+    findMatches,
+    findHint,
+    hasValidMove,
+    createBoard,
+    swapTypes,
+  };
+});
+
+</script>
+  <script>
+/* 猫咪消消乐 · 闯关版 —— 界面与游戏流程 */
+(function () {
+  'use strict';
+
+  const L = window.Match3Logic;
+  const { ROWS, COLS, TYPES } = L;
+  const POINTS_PER_TILE = 30;
+
+  /* ---------------- 猫咪主题图标（内联 SVG） ---------------- */
+  function catSvg(body, ear, inner, closed) {
+    const eyes = closed
+      ? '<path d="M21.5 33.5c1.6 2.2 4.4 2.2 6 0M36.5 33.5c1.6 2.2 4.4 2.2 6 0" fill="none" stroke="#5a474b" stroke-width="2" stroke-linecap="round"/>'
+      : '<ellipse cx="25" cy="33" rx="2.4" ry="3" fill="#5a474b"/><ellipse cx="39" cy="33" rx="2.4" ry="3" fill="#5a474b"/><circle cx="25.8" cy="32" r=".9" fill="#fff"/><circle cx="39.8" cy="32" r=".9" fill="#fff"/>';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<path d="M16.5 26 12 9.5 29 16.5Z" fill="' + ear + '"/>' +
+      '<path d="M47.5 26 52 9.5 35 16.5Z" fill="' + ear + '"/>' +
+      '<path d="M18.6 23.6 16.2 14.8 25 18.8Z" fill="' + inner + '"/>' +
+      '<path d="M45.4 23.6 47.8 14.8 39 18.8Z" fill="' + inner + '"/>' +
+      '<circle cx="32" cy="35" r="19" fill="' + body + '"/>' +
+      eyes +
+      '<path d="M32 37.6 29.2 40.2h5.6Z" fill="#e78a9b"/>' +
+      '<path d="M32 40.8v2.2M32 43c-1.4 1.6-3.6 1.8-5 0M32 43c1.4 1.6 3.6 1.8 5 0" fill="none" stroke="#6b4f4a" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M19 37.6h7M20.4 41.8l6.6 1.4M45 37.6h-7M43.6 41.8l-6.6 1.4" stroke="#9a7469" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>' +
+      '</svg>';
+  }
+
+  const FISH_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M44 32 57 22.5v19Z" fill="#7fb8e8"/>' +
+    '<ellipse cx="29" cy="32" rx="20" ry="13.5" fill="#a9d6f7"/>' +
+    '<path d="M37 20.5c3 3.6 4.5 7.4 4.5 11.5S40 40 37 43.5" fill="none" stroke="#7fb8e8" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="19.5" cy="29" r="2.6" fill="#40566e"/>' +
+    '<circle cx="20.4" cy="28.2" r=".9" fill="#fff"/>' +
+    '<path d="M26 18.5c2-3.5 5.5-4.5 8.5-3.5" fill="none" stroke="#7fb8e8" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  const PAW_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<ellipse cx="32" cy="41" rx="14.5" ry="12" fill="#ff9fb5"/>' +
+    '<ellipse cx="18.5" cy="26" rx="6.2" ry="8.4" fill="#ff9fb5" transform="rotate(-20 18.5 26)"/>' +
+    '<ellipse cx="32" cy="20.5" rx="6.2" ry="8.4" fill="#ff9fb5"/>' +
+    '<ellipse cx="45.5" cy="26" rx="6.2" ry="8.4" fill="#ff9fb5" transform="rotate(20 45.5 26)"/>' +
+    '</svg>';
+
+  const YARN_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="31" cy="32" r="18" fill="#b9aaf6"/>' +
+    '<path d="M17 22c10 2 22 8 28 20M15 33c9-2 22-2 32 0M20 45c6-14 16-22 26-22" fill="none" stroke="#8d7ce6" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M47 45c7 1.5 9 5.5 7.5 10" fill="none" stroke="#8d7ce6" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  const BOW_SVG =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M29 32C19.5 20.5 10 21.5 11.5 32 10 42.5 19.5 43.5 29 32Z" fill="#ffd066"/>' +
+    '<path d="M35 32C44.5 20.5 54 21.5 52.5 32 54 42.5 44.5 43.5 35 32Z" fill="#ffd066"/>' +
+    '<path d="M27 34 21 47l8-3Z" fill="#f0b53a" opacity=".85"/>' +
+    '<path d="M37 34 43 47l-8-3Z" fill="#f0b53a" opacity=".85"/>' +
+    '<circle cx="32" cy="32" r="5.6" fill="#f3b73c"/>' +
+    '<circle cx="32" cy="32" r="2.2" fill="#ffe6a8"/>' +
+    '</svg>';
+
+  const CAT_ORANGE = catSvg('#ffb570', '#f0a35e', '#ffd0d5', false);
+  const CAT_PINK = catSvg('#ffc3d9', '#f094b8', '#ffe3ec', true);
+
+  const ICONS = [CAT_ORANGE, CAT_PINK, FISH_SVG, PAW_SVG, YARN_SVG, BOW_SVG];
+
+  /* ---------------- 关卡配置 ---------------- */
+  // score: 目标分数；collect: { 方块类型: 需要消除的数量 }
+  const LEVELS = [
+    { name: '猫爪练习', moves: 22, score: 800 },
+    { name: '橘猫的早餐', moves: 22, score: 700, collect: { 0: 10 } },
+    { name: '粉猫与小鱼', moves: 20, collect: { 1: 10, 2: 10 } },
+    { name: '午后阳光', moves: 20, score: 1600 },
+    { name: '小鱼干与猫爪', moves: 22, collect: { 2: 12, 3: 12 } },
+    { name: '毛线球风波', moves: 20, score: 2200, collect: { 4: 8 } },
+    { name: '橘猫与蝴蝶结', moves: 22, collect: { 0: 12, 5: 12 } },
+    { name: '猫猫马拉松', moves: 20, score: 2600 },
+    { name: '猫爪与毛线球', moves: 24, collect: { 3: 12, 4: 12 } },
+    { name: '猫咪的宝藏', moves: 22, score: 3600, collect: { 5: 10 } },
+  ];
+
+  const SAVE_KEY = 'cat_match3_progress_v1';
+
+  /* ---------------- DOM ---------------- */
+  const els = {
+    board: document.getElementById('board'),
+    levelNum: document.getElementById('level-num'),
+    levelName: document.getElementById('level-name'),
+    moves: document.getElementById('moves'),
+    movesBox: document.getElementById('moves-box'),
+    score: document.getElementById('score'),
+    scoreTarget: document.getElementById('score-target'),
+    goals: document.getElementById('goals'),
+    toast: document.getElementById('toast'),
+    wrap: document.querySelector('.board-wrap'),
+    frame: document.querySelector('.board-frame'),
+    overlay: document.getElementById('overlay'),
+    panel: document.getElementById('overlay-panel'),
+  };
+
+  const state = {
+    levelIndex: 0,
+    score: 0,
+    movesLeft: 0,
+    collected: [],
+    grid: [],
+    busy: false,
+    playing: false,
+    paused: false,
+    selected: null,
+    hintTiles: [],
+    goalRefs: [],
+    cell: 0,
+    uid: 0,
+  };
+
+  /* ---------------- 存档 ---------------- */
+  function loadProgress() {
+    const empty = { unlocked: 1, levels: {} };
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return empty;
+      const data = JSON.parse(raw);
+      const unlocked = Math.min(Math.max(1, Number(data.unlocked) || 1), LEVELS.length);
+      const levels = {};
+      if (data.levels && typeof data.levels === 'object') {
+        Object.keys(data.levels).forEach(function (k) {
+          const rec = data.levels[k] || {};
+          levels[k] = {
+            stars: Math.max(0, Math.min(3, Number(rec.stars) || 0)),
+            best: Math.max(0, Number(rec.best) || 0),
+          };
+        });
+      }
+      return { unlocked: unlocked, levels: levels };
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ unlocked: progress.unlocked, levels: progress.levels }));
+    } catch (err) { /* 隐私模式下忽略 */ }
+  }
+
+  let progress = loadProgress();
+
+  /* ---------------- 基础工具 ---------------- */
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function inBounds(r, c) {
+    return r >= 0 && r < ROWS && c >= 0 && c < COLS;
+  }
+
+  function typesMatrix() {
+    return state.grid.map(function (row) {
+      return row.map(function (tile) { return tile ? tile.type : null; });
+    });
+  }
+
+  function measureBoard() {
+    const size = els.board.clientWidth;
+    if (!size) return;
+    state.cell = size / COLS;
+    els.board.style.setProperty('--cell', state.cell + 'px');
+    // 显式高度兜底，兼容不支持 aspect-ratio 的旧版浏览器
+    els.board.style.height = size + 'px';
+  }
+
+  // 依据信息栏与工具栏之外的实际可用空间，计算正方形棋盘尺寸，矮窗口也不会裁切
+  function fitLayout() {
+    const w = els.wrap.clientWidth;
+    const h = els.wrap.clientHeight;
+    if (!w || !h) return;
+    const size = Math.max(120, Math.floor(Math.min(w, h)));
+    els.frame.style.width = size + 'px';
+    els.frame.style.height = size + 'px';
+    measureBoard();
+    state.grid.forEach(function (row) {
+      row.forEach(function (tile) {
+        if (tile) setTilePos(tile, tile.r, tile.c, true);
+      });
+    });
+  }
+
+  function setTilePos(tile, r, c, instant) {
+    tile.r = r;
+    tile.c = c;
+    const el = tile.el;
+    el.dataset.r = String(r);
+    el.dataset.c = String(c);
+    const x = c * state.cell;
+    const y = r * state.cell;
+    if (instant) {
+      el.style.transition = 'none';
+      el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      void el.offsetWidth;
+      el.style.transition = '';
+    } else {
+      el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+  }
+
+  function createTile(type, r, c, spawnRow) {
+    const el = document.createElement('div');
+    el.className = 'tile t' + type;
+    el.dataset.type = String(type);
+    el.dataset.r = String(r);
+    el.dataset.c = String(c);
+    el.innerHTML = '<div class="gem">' + ICONS[type] + '</div>';
+    const visualRow = (spawnRow === undefined || spawnRow === null) ? r : spawnRow;
+    el.style.transform = 'translate(' + (c * state.cell) + 'px,' + (visualRow * state.cell) + 'px)';
+    const tile = { id: ++state.uid, type: type, r: r, c: c, el: el };
+    els.board.appendChild(el);
+    return tile;
+  }
+
+  /* ---------------- 提示 / 浮字 ---------------- */
+  let toastTimer = null;
+
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 1700);
+  }
+
+  function showFloat(text) {
+    const span = document.createElement('div');
+    span.className = 'float-text';
+    span.textContent = text;
+    span.style.left = (36 + Math.random() * 28) + '%';
+    span.style.top = (42 + Math.random() * 14) + '%';
+    els.board.appendChild(span);
+    setTimeout(function () { span.remove(); }, 900);
+  }
+
+  /* ---------------- 界面渲染 ---------------- */
+  function buildGoals(lv) {
+    els.goals.innerHTML = '';
+    state.goalRefs = [];
+    const defs = [];
+    if (lv.score) defs.push({ kind: 'score', need: lv.score });
+    if (lv.collect) {
+      Object.keys(lv.collect).forEach(function (k) {
+        defs.push({ kind: 'collect', type: Number(k), need: lv.collect[k] });
+      });
+    }
+    defs.forEach(function (d) {
+      const chip = document.createElement('div');
+      chip.className = 'goal';
+      let dot;
+      let name;
+      if (d.kind === 'score') {
+        dot = '<i class="dot score-dot">★</i>';
+        name = '目标分';
+      } else {
+        dot = '<i class="dot" style="background:' + TYPES[d.type].color + '"></i>';
+        name = TYPES[d.type].short;
+      }
+      chip.innerHTML =
+        '<div class="goal-head">' + dot +
+        '<span class="goal-name">' + name + '</span>' +
+        '<span class="goal-num">0/' + d.need + '</span></div>' +
+        '<div class="goal-bar"><i></i></div>';
+      els.goals.appendChild(chip);
+      state.goalRefs.push({
+        kind: d.kind,
+        type: d.type,
+        need: d.need,
+        el: chip,
+        numEl: chip.querySelector('.goal-num'),
+        barEl: chip.querySelector('.goal-bar i'),
+      });
+    });
+  }
+
+  function goalValue(ref) {
+    return ref.kind === 'score' ? state.score : state.collected[ref.type];
+  }
+
+  function goalsMet() {
+    if (!state.goalRefs.length) return false;
+    return state.goalRefs.every(function (ref) {
+      return goalValue(ref) >= ref.need;
+    });
+  }
+
+  function updateHUD() {
+    const lv = LEVELS[state.levelIndex];
+    els.levelNum.textContent = state.levelIndex + 1;
+    els.levelName.textContent = lv.name;
+    els.moves.textContent = state.movesLeft;
+    els.movesBox.classList.toggle('low', state.movesLeft <= 5);
+    els.score.textContent = state.score;
+    els.scoreTarget.textContent = lv.score ? '/ ' + lv.score : '';
+    let allDone = state.goalRefs.length > 0;
+    state.goalRefs.forEach(function (ref) {
+      const got = goalValue(ref);
+      const capped = Math.min(got, ref.need);
+      ref.numEl.textContent = capped + '/' + ref.need;
+      ref.barEl.style.width = Math.min(100, Math.round((got / ref.need) * 100)) + '%';
+      const done = got >= ref.need;
+      ref.el.classList.toggle('done', done);
+      if (!done) allDone = false;
+    });
+    return allDone;
+  }
+
+  /* ---------------- 开局 ---------------- */
+  function startLevel(index) {
+    setupLevel(index, true);
+  }
+
+  // playNow 为 false 时只铺好棋盘和信息栏，用于开始页的背景预览
+  function setupLevel(index, playNow) {
+    state.levelIndex = Math.max(0, Math.min(index, LEVELS.length - 1));
+    const lv = LEVELS[state.levelIndex];
+    state.score = 0;
+    state.movesLeft = lv.moves;
+    state.collected = new Array(TYPES.length).fill(0);
+    state.busy = false;
+    state.playing = !!playNow;
+    state.paused = false;
+    state.selected = null;
+    state.hintTiles = [];
+    state.grid = [];
+    els.board.innerHTML = '';
+    els.toast.classList.remove('show');
+
+    const types = L.createBoard();
+    for (let r = 0; r < ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < COLS; c++) {
+        row.push(createTile(types[r][c], r, c));
+      }
+      state.grid.push(row);
+    }
+
+    buildGoals(lv);
+    updateHUD();
+    fitLayout();
+    if (playNow) hideOverlay();
+  }
+
+  /* ---------------- 交换与结算 ---------------- */
+  function swapObjects(r1, c1, r2, c2) {
+    const a = state.grid[r1][c1];
+    const b = state.grid[r2][c2];
+    state.grid[r1][c1] = b;
+    state.grid[r2][c2] = a;
+  }
+
+  function scoreMatches(result, combo) {
+    let gained = 0;
+    result.cells.forEach(function (key) {
+      const parts = key.split(',');
+      const r = Number(parts[0]);
+      const c = Number(parts[1]);
+      const tile = state.grid[r][c];
+      if (!tile) return;
+      state.collected[tile.type] += 1;
+      gained += POINTS_PER_TILE * combo;
+    });
+    result.runs.forEach(function (run) {
+      if (run.length === 4) gained += 40;
+      else if (run.length >= 5) gained += 90;
+    });
+    state.score += gained;
+    return gained;
+  }
+
+  async function dropAndFill() {
+    const spawned = [];
+    for (let c = 0; c < COLS; c++) {
+      let write = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        const tile = state.grid[r][c];
+        if (!tile) continue;
+        if (r !== write) {
+          state.grid[write][c] = tile;
+          state.grid[r][c] = null;
+          setTilePos(tile, write, c, false);
+        }
+        write--;
+      }
+      const empty = write + 1;
+      for (let i = 0; i < empty; i++) {
+        const r = write - i;
+        const type = Math.floor(Math.random() * TYPES.length);
+        const tile = createTile(type, r, c, r - empty);
+        state.grid[r][c] = tile;
+        spawned.push(tile);
+      }
+    }
+    if (spawned.length) {
+      await wait(20);
+      spawned.forEach(function (tile) {
+        setTilePos(tile, tile.r, tile.c, false);
+      });
+    }
+    await wait(240);
+  }
+
+  async function resolveBoard() {
+    let combo = 0;
+    while (true) {
+      const result = L.findMatches(typesMatrix());
+      if (result.cells.size === 0) break;
+      combo++;
+      const gained = scoreMatches(result, combo);
+      updateHUD();
+      showFloat('+' + gained + (combo > 1 ? ' 连击x' + combo : ''));
+      result.cells.forEach(function (key) {
+        const parts = key.split(',');
+        const r = Number(parts[0]);
+        const c = Number(parts[1]);
+        const tile = state.grid[r][c];
+        if (!tile) return;
+        state.grid[r][c] = null;
+        const el = tile.el;
+        el.classList.add('pop');
+        setTimeout(function () { el.remove(); }, 220);
+      });
+      await wait(220);
+      await dropAndFill();
+      await wait(30);
+    }
+    return combo;
+  }
+
+  function clearSelection() {
+    els.board.querySelectorAll('.tile.selected').forEach(function (el) {
+      el.classList.remove('selected');
+    });
+    state.selected = null;
+  }
+
+  function clearHint() {
+    state.hintTiles.forEach(function (tile) {
+      tile.el.classList.remove('hint');
+    });
+    state.hintTiles = [];
+  }
+
+  async function attemptSwap(r1, c1, r2, c2) {
+    if (!state.playing || state.paused || state.busy) return;
+    if (!inBounds(r1, c1) || !inBounds(r2, c2)) return;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    if (state.movesLeft <= 0) return;
+
+    clearSelection();
+    clearHint();
+    state.busy = true;
+
+    const a = state.grid[r1][c1];
+    const b = state.grid[r2][c2];
+    swapObjects(r1, c1, r2, c2);
+    setTilePos(a, r2, c2, false);
+    setTilePos(b, r1, c1, false);
+    await wait(190);
+
+    if (L.findMatches(typesMatrix()).cells.size === 0) {
+      swapObjects(r1, c1, r2, c2);
+      setTilePos(a, r1, c1, false);
+      setTilePos(b, r2, c2, false);
+      await wait(190);
+      state.busy = false;
+      return;
+    }
+
+    state.movesLeft -= 1;
+    updateHUD();
+
+    await resolveBoard();
+
+    if (goalsMet()) {
+      await wait(240);
+      winLevel();
+      return;
+    }
+    if (state.movesLeft <= 0) {
+      await wait(200);
+      loseLevel();
+      return;
+    }
+    if (!L.hasValidMove(typesMatrix())) {
+      await shuffleBoard();
+    }
+    state.busy = false;
+  }
+
+  async function shuffleBoard() {
+    toast('没有可消除的组合，猫猫帮你重新摆好啦');
+    const types = L.createBoard();
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const tile = state.grid[r][c];
+        if (!tile) continue;
+        tile.type = types[r][c];
+        tile.el.className = 'tile t' + tile.type;
+        tile.el.dataset.type = String(tile.type);
+        tile.el.innerHTML = '<div class="gem">' + ICONS[tile.type] + '</div>';
+        tile.el.classList.add('flip');
+        (function (el) {
+          setTimeout(function () { el.classList.remove('flip'); }, 430);
+        })(tile.el);
+      }
+    }
+    await wait(460);
+  }
+
+  /* ---------------- 弹层 ---------------- */
+  let lastOverlay = null;
+
+  function starsHtml(stars) {
+    let html = '<div class="stars">';
+    for (let i = 1; i <= 3; i++) {
+      html += '<span class="' + (i <= stars ? 'on' : '') + '">★</span>';
+    }
+    return html + '</div>';
+  }
+
+  function showOverlay(cfg) {
+    state.paused = true;
+    lastOverlay = cfg;
+    const parts = [];
+    if (cfg.deco) parts.push('<div class="ov-cat">' + cfg.deco + '</div>');
+    parts.push('<h2 class="ov-title">' + cfg.title + '</h2>');
+    if (cfg.stars) parts.push(starsHtml(cfg.stars));
+    if (cfg.html) parts.push(cfg.html);
+    parts.push('<div class="ov-actions"></div>');
+    els.panel.innerHTML = parts.join('');
+
+    const actions = els.panel.querySelector('.ov-actions');
+    (cfg.buttons || []).forEach(function (b) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls || 'btn';
+      btn.textContent = b.label;
+      btn.addEventListener('click', b.onClick);
+      actions.appendChild(btn);
+    });
+
+    els.overlay.classList.remove('hidden');
+  }
+
+  function hideOverlay() {
+    els.overlay.classList.add('hidden');
+    state.paused = false;
+  }
+
+  function showStart() {
+    state.playing = false;
+    const idx = Math.min(progress.unlocked, LEVELS.length) - 1;
+    showOverlay({
+      title: '猫咪消消乐',
+      deco: CAT_ORANGE,
+      html:
+        '<p class="ov-sub">交换相邻的猫咪方块，三个连成一线就能消除</p>' +
+        '<ul class="rules">' +
+        '<li>点击两块相邻方块即可交换</li>' +
+        '<li>手机上也可以直接滑动方块</li>' +
+        '<li>在步数用完前完成关卡目标</li>' +
+        '<li>消除越多、连击越高，得分越高</li>' +
+        '</ul>',
+      buttons: [
+        { label: '开始第 ' + (idx + 1) + ' 关', cls: 'btn primary', onClick: function () { startLevel(idx); } },
+        { label: '选择关卡', cls: 'btn ghost', onClick: showLevels },
+      ],
+    });
+  }
+
+  function levelGoalText(lv) {
+    const parts = [];
+    if (lv.score) parts.push('目标 ' + lv.score + ' 分');
+    if (lv.collect) {
+      const names = Object.keys(lv.collect).map(function (k) {
+        return TYPES[k].short + ' ×' + lv.collect[k];
+      });
+      parts.push('收集 ' + names.join('、'));
+    }
+    return parts.join(' + ');
+  }
+
+  function showLevels() {
+    state.paused = true;
+    const rows = LEVELS.map(function (lv, i) {
+      const unlocked = i + 1 <= progress.unlocked;
+      const rec = progress.levels[String(i)] || null;
+      const stars = rec ? rec.stars : 0;
+      let meta;
+      if (unlocked) {
+        const starLine = rec ? '<span class="lv-stars">' + [1, 2, 3].map(function (n) {
+          return '<span class="' + (n <= stars ? 'on' : '') + '">★</span>';
+        }).join('') + '</span>' : '';
+        meta = starLine +
+          '<span class="lv-best">' + (rec ? '最高 ' + rec.best + ' 分' : '尚未挑战') + '</span>';
+      } else {
+        meta = '<span class="lv-best">未解锁</span>';
+      }
+      return '<button type="button" class="lv-row' + (unlocked ? '' : ' locked') + '" data-i="' + i + '"' +
+        (unlocked ? '' : ' disabled') + '>' +
+        '<span class="lv-num">' + (i + 1) + '</span>' +
+        '<span class="lv-main">' +
+        '<span class="lv-name">' + lv.name + '</span>' +
+        '<span class="lv-goal">' + (unlocked ? levelGoalText(lv) : '通关上一关后解锁') + '</span>' +
+        '</span>' +
+        '<span class="lv-meta">' + meta + '</span>' +
+        '</button>';
+    }).join('');
+
+    els.panel.innerHTML =
+      '<h2 class="ov-title">选择关卡</h2>' +
+      '<p class="ov-sub">已解锁 ' + progress.unlocked + ' / ' + LEVELS.length + ' 关 · 通关后自动解锁下一关</p>' +
+      '<div class="level-list">' + rows + '</div>' +
+      '<p class="ov-note">星级规则：通关即得 1 星；剩余步数达到总步数 10% 得 2 星，达到 30% 得 3 星。</p>' +
+      '<div class="ov-actions"><button type="button" class="btn ghost" id="lv-close">返回</button></div>';
+
+    els.panel.querySelectorAll('.lv-row:not(.locked)').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        startLevel(Number(btn.dataset.i));
+      });
+    });
+    els.panel.querySelector('#lv-close').addEventListener('click', function () {
+      if (state.playing) hideOverlay();
+      else if (lastOverlay) showOverlay(lastOverlay);
+      else showStart();
+    });
+
+    els.overlay.classList.remove('hidden');
+  }
+
+  function winLevel() {
+    state.playing = false;
+    state.busy = false;
+    const lv = LEVELS[state.levelIndex];
+    const ratio = state.movesLeft / lv.moves;
+    const stars = ratio >= 0.3 ? 3 : ratio >= 0.1 ? 2 : 1;
+    const isLast = state.levelIndex >= LEVELS.length - 1;
+
+    // 保存本关星级与最高分
+    const key = String(state.levelIndex);
+    const rec = progress.levels[key] || { stars: 0, best: 0 };
+    rec.stars = Math.max(rec.stars, stars);
+    rec.best = Math.max(rec.best, state.score);
+    progress.levels[key] = rec;
+    if (state.levelIndex + 2 > progress.unlocked) {
+      progress.unlocked = Math.min(LEVELS.length, state.levelIndex + 2);
+    }
+    saveProgress();
+
+    const buttons = [];
+    if (!isLast) {
+      buttons.push({
+        label: '下一关',
+        cls: 'btn primary',
+        onClick: function () { startLevel(state.levelIndex + 1); },
+      });
+    } else {
+      buttons.push({
+        label: '从第 1 关再玩',
+        cls: 'btn primary',
+        onClick: function () { startLevel(0); },
+      });
+    }
+    buttons.push({
+      label: isLast ? '重玩本关' : '重玩本关',
+      cls: 'btn ghost',
+      onClick: function () { startLevel(state.levelIndex); },
+    });
+    buttons.push({ label: '选择关卡', cls: 'btn ghost', onClick: showLevels });
+
+    showOverlay({
+      title: isLast ? '全部通关' : '喵呜，过关啦',
+      deco: CAT_PINK,
+      stars: stars,
+      html:
+        '<p class="ov-sub">第 ' + (state.levelIndex + 1) + ' 关「' + lv.name + '」完成 · 剩余 ' + state.movesLeft + ' 步</p>' +
+        '<div class="ov-score">本关得分<strong>' + state.score + '</strong></div>',
+      buttons: buttons,
+    });
+  }
+
+  function loseLevel() {
+    state.playing = false;
+    state.busy = false;
+    showOverlay({
+      title: '步数用光了',
+      deco: CAT_ORANGE,
+      html:
+        '<p class="ov-sub">猫猫还差一点点就完成了，再试一次吧</p>' +
+        '<div class="ov-score">本关得分<strong>' + state.score + '</strong></div>',
+      buttons: [
+        { label: '重玩本关', cls: 'btn primary', onClick: function () { startLevel(state.levelIndex); } },
+        { label: '选择关卡', cls: 'btn ghost', onClick: showLevels },
+      ],
+    });
+  }
+
+  /* ---------------- 操作交互 ---------------- */
+  function guardBusy() {
+    if (state.busy) {
+      toast('猫猫正在整理方块，稍等一下');
+      return true;
+    }
+    return false;
+  }
+
+  function selectTile(r, c) {
+    clearSelection();
+    const tile = state.grid[r] && state.grid[r][c];
+    if (!tile) return;
+    tile.el.classList.add('selected');
+    state.selected = { r: r, c: c };
+  }
+
+  function handleTap(r, c) {
+    if (!state.playing || state.paused || state.busy) return;
+    const sel = state.selected;
+    if (!sel) {
+      selectTile(r, c);
+      return;
+    }
+    if (sel.r === r && sel.c === c) {
+      clearSelection();
+      return;
+    }
+    if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) {
+      const from = sel;
+      clearSelection();
+      attemptSwap(from.r, from.c, r, c);
+    } else {
+      selectTile(r, c);
+    }
+  }
+
+  async function showHint() {
+    if (!state.playing || state.paused) return;
+    if (guardBusy()) return;
+    clearHint();
+    const hint = L.findHint(typesMatrix());
+    if (!hint) {
+      state.busy = true;
+      await shuffleBoard();
+      state.busy = false;
+      return;
+    }
+    hint.forEach(function (pos) {
+      const tile = state.grid[pos[0]][pos[1]];
+      if (tile) {
+        tile.el.classList.add('hint');
+        state.hintTiles.push(tile);
+      }
+    });
+    toast('试试交换这两块，就能消除啦');
+    setTimeout(clearHint, 2800);
+  }
+
+  let pointerInfo = null;
+  let lastBusyTip = 0;
+
+  els.board.addEventListener('pointerdown', function (e) {
+    if (!state.playing || state.paused) return;
+    if (state.busy) {
+      // 消除动画期间点击棋盘：给出轻提示，避免误以为没点到
+      const now = Date.now();
+      if (now - lastBusyTip > 900) {
+        lastBusyTip = now;
+        toast('猫猫正在消除，稍等一下下');
+      }
+      return;
+    }
+    const tileEl = e.target.closest ? e.target.closest('.tile') : null;
+    if (!tileEl) return;
+    e.preventDefault();
+    pointerInfo = {
+      r: Number(tileEl.dataset.r),
+      c: Number(tileEl.dataset.c),
+      x: e.clientX,
+      y: e.clientY,
+    };
+  });
+
+  window.addEventListener('pointerup', function (e) {
+    if (!pointerInfo) return;
+    const info = pointerInfo;
+    pointerInfo = null;
+    const dx = e.clientX - info.x;
+    const dy = e.clientY - info.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > Math.max(16, state.cell * 0.35)) {
+      let nr = info.r;
+      let nc = info.c;
+      if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
+      else nr += dy > 0 ? 1 : -1;
+      if (inBounds(nr, nc)) attemptSwap(info.r, info.c, nr, nc);
+      else clearSelection();
+    } else {
+      handleTap(info.r, info.c);
+    }
+  });
+
+  window.addEventListener('pointercancel', function () {
+    pointerInfo = null;
+  });
+
+  /* ---------------- 自适应 ---------------- */
+  window.addEventListener('resize', fitLayout);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(fitLayout, 120);
+  });
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitLayout).observe(els.wrap);
+  }
+
+  /* ---------------- 按钮 ---------------- */
+  document.getElementById('btn-hint').addEventListener('click', showHint);
+
+  document.getElementById('btn-restart').addEventListener('click', function () {
+    if (!state.grid.length) return;
+    if (guardBusy()) return;
+    startLevel(state.levelIndex);
+  });
+
+  document.getElementById('btn-levels').addEventListener('click', function () {
+    if (!state.grid.length) {
+      showLevels();
+      return;
+    }
+    if (guardBusy()) return;
+    showLevels();
+  });
+
+  /* ---------------- 启动 ---------------- */
+  fitLayout();
+  setupLevel(Math.min(progress.unlocked, LEVELS.length) - 1, false);
+  showStart();
+})();
+
+</script>
+</body>
+</html>
